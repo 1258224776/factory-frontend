@@ -7,11 +7,11 @@ const service = axios.create({
   timeout: 10000,
 })
 
-// 请求拦截：携带 userId（后端无 JWT，用 userId 标识身份）
+// 请求拦截：携带后端签发的 Bearer token
 service.interceptors.request.use((config) => {
   const userStore = useUserStore()
-  if (userStore.userId) {
-    config.headers['X-User-Id'] = userStore.userId
+  if (userStore.token) {
+    config.headers.Authorization = `Bearer ${userStore.token}`
   }
   return config
 })
@@ -23,6 +23,11 @@ service.interceptors.response.use(
     const res = response.data
     if (res.code !== 200) {
       ElMessage.error(res.msg || '请求失败')
+      if (res.code === 401) {
+        const userStore = useUserStore()
+        userStore.logout()
+        window.location.href = '/login'
+      }
       return Promise.reject(new Error(res.msg))
     }
     return res
@@ -36,6 +41,11 @@ service.interceptors.response.use(
       500: '服务器内部错误',
     }
     ElMessage.error(msgMap[status] || error.message || '网络异常，请检查后端服务是否启动')
+    if (status === 401) {
+      const userStore = useUserStore()
+      userStore.logout()
+      window.location.href = '/login'
+    }
     return Promise.reject(error)
   }
 )

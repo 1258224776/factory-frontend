@@ -107,6 +107,7 @@ const handleLogin = async () => {
     })
 
     console.log('登录响应:', res)
+    userStore.setToken(res.data.token)
     userStore.setUserInfo(res.data.userInfo)
     userStore.setMenus(res.data.menus || [])
 

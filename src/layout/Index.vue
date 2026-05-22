@@ -176,10 +176,11 @@ const buildMenuTree = (list) => {
 }
 
 const menuTree = computed(() => {
-  const menus = userStore.menus?.length ? userStore.menus : fallbackMenus
+  const menus = userStore.menus?.length
+    ? userStore.menus
+    : (userStore.userInfo?.roleId === 1 ? fallbackMenus : [])
   const tree = buildMenuTree(menus)
-  // 如果动态菜单构建出空树（数据异常），兜底显示静态菜单
-  return tree.length ? tree : buildMenuTree(fallbackMenus)
+  return tree
 })
 
 // ── 当前激活菜单 ──────────────────────────────────────────

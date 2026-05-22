@@ -11,6 +11,12 @@ const router = createRouter({
       meta: { title: '登录', public: true },
     },
     {
+      path: '/403',
+      name: 'Forbidden',
+      component: () => import('@/views/Forbidden.vue'),
+      meta: { title: '无权访问' },
+    },
+    {
       path: '/',
       component: () => import('@/layout/Index.vue'),
       redirect: '/dashboard',
@@ -105,6 +111,9 @@ router.beforeEach((to) => {
   }
   if (to.path === '/login' && userStore.isLoggedIn) {
     return { path: '/' }
+  }
+  if (!to.meta.public && userStore.isLoggedIn && !userStore.canAccess(to.path)) {
+    return { path: '/403' }
   }
 })
 
